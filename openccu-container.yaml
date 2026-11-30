@@ -1,6 +1,6 @@
 package:
   name: openccu-container
-  version: 3.89.8.20260719
+  version: 3.89.14.20261121
   epoch: 3
   description: "OpenCCU (Podman container) - Homematic CCU"
   copyright:
