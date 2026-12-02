@@ -33,7 +33,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.1
 
       - name: Generate matrix
         id: matrix
@@ -206,7 +206,7 @@ jobs:
         with:
           version: latest-release
 
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.1
 
       - name: Setup signing key
         run: |
