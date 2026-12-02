@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = --help ]; then
+	echo "Usage: zigbee2mqtt-watch [--once | --capture]"
+	exit 0
+fi
+set -a
+# shellcheck disable=SC1090
+. "${Z2M_WATCH_CONFIG:-/etc/conf.d/zigbee2mqtt-watch}"
+set +a
+exec python3 /usr/libexec/zigbee2mqtt-watch.py "$@"

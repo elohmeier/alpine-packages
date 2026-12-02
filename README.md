@@ -27,6 +27,7 @@ apk update
 | **homematicip-local**        | Local Homematic and Homematic IP integration for Home Assistant                           | x86_64, aarch64 |
 | **home-assistant-container** | Home Assistant Core - Podman container                                                    | x86_64, aarch64 |
 | **home-assistant-watch**     | Watchdog: restart Home Assistant if its recorder stops writing                            | x86_64, aarch64 |
+| **zigbee2mqtt-watch**        | Watchdog: restart Zigbee2MQTT if its bridge goes offline or stops answering               | x86_64, aarch64 |
 | **certificate-sync**         | Synchronize cert-manager certificates to multiple infrastructure appliances               | x86_64, aarch64 |
 | **opnsense-cert-sync**       | Synchronize a cert-manager certificate to the OPNsense Web GUI                            | x86_64, aarch64 |
 | **matter-server**            | Open Home Foundation Matter Server - WebSocket-based Matter controller for Home Assistant | x86_64, aarch64 |
@@ -46,10 +47,10 @@ apk update
 
 ### 3D Printing
 
-| Package                   | Description                                           | Architectures          |
-| ------------------------- | ----------------------------------------------------- | ---------------------- |
-| **prusalink**             | PrusaLink for Prusa 3D printers                       | x86_64, aarch64, armhf |
-| **prusa-camera-upload**   | Upload uStreamer snapshots to Prusa Connect           | x86_64, aarch64        |
+| Package                 | Description                                 | Architectures          |
+| ----------------------- | ------------------------------------------- | ---------------------- |
+| **prusalink**           | PrusaLink for Prusa 3D printers             | x86_64, aarch64, armhf |
+| **prusa-camera-upload** | Upload uStreamer snapshots to Prusa Connect | x86_64, aarch64        |
 
 ### Document Management
 
@@ -186,6 +187,24 @@ rc-update add home-assistant-watch default
 - **Defaults:** probe every 60s, restart after 5 consecutive failures, 5-min grace period, 30-min minimum between restarts
 
 Generate `HASS_WATCH_TOKEN` via HA UI → Profile → Security → Long-lived Access Tokens. Pick `HASS_WATCH_ENTITY` carefully — it must update at least every couple of minutes, otherwise the probe falsely concludes the recorder is dead. Power meters, ESPHome BME280s, and similar high-rate sensors work well.
+
+### zigbee2mqtt-watch
+
+Watchdog for a Zigbee2MQTT that hangs with its process alive (2026-11-30: Node at 100 % CPU, supervise-daemon saw nothing to respawn, the bridge stayed offline for two days). Every 60 s it reads the retained `zigbee2mqtt/bridge/state` and sends a `bridge/request/health_check`. After three consecutive failures (bridge `offline`, no answer within 15 s, or `healthy: false`) it captures evidence and runs `rc-service zigbee2mqtt restart`.
+
+```sh
+apk add zigbee2mqtt-watch
+rc-service zigbee2mqtt-watch start
+rc-update add zigbee2mqtt-watch default
+```
+
+- **Service:** `zigbee2mqtt-watch`
+- **Config:** `/etc/conf.d/zigbee2mqtt-watch` (works with defaults; `Z2M_WATCH_DRY_RUN=1` only logs)
+- **Log:** `/var/log/zigbee2mqtt-watch.log` and syslog (`zigbee2mqtt-watch`)
+- **Never restarts** when the service is stopped, the broker is unreachable, or `/run/zigbee2mqtt-maintenance` exists
+- **Defaults:** 10-min grace after each (re)start, 10 min between restarts, at most 3 restarts per hour
+- **Metrics:** `/run/zigbee2mqtt-watch/metrics` (influx line protocol, measurement `zigbee2mqtt_watch`)
+- **Evidence:** last three snapshots (process status, threads, sockets, memory, syslog) in `/var/log/zigbee2mqtt-recovery`
 
 ### certificate-sync
 

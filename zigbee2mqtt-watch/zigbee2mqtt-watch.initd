@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+
+name="zigbee2mqtt-watch"
+description="Bounded recovery of a hung Zigbee2MQTT"
+
+command="/usr/bin/zigbee2mqtt-watch"
+pidfile="/run/${RC_SVCNAME}.pid"
+
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=0
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.log"
+
+depend() {
+    need mosquitto
+    after zigbee2mqtt
+}
+
+start_pre() {
+    checkpath --file --mode 0644 "/var/log/${RC_SVCNAME}.log"
+}

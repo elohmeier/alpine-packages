@@ -1,0 +1,121 @@
+package:
+  name: zigbee2mqtt-watch
+  version: 0.1.0
+  epoch: 0
+  description: "Bounded recovery of a hung Zigbee2MQTT bridge"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    runtime:
+      - busybox
+      - mosquitto-clients
+      - openrc
+      - python3
+  target-architecture:
+    - x86_64
+    - aarch64
+  scriptlets:
+    post-install: |
+      #!/bin/sh
+      echo ""
+      echo "=== zigbee2mqtt-watch installed ==="
+      echo ""
+      echo "  rc-service zigbee2mqtt-watch start"
+      echo "  rc-update add zigbee2mqtt-watch default"
+      echo ""
+    post-upgrade: |
+      #!/bin/sh
+      if rc-service zigbee2mqtt-watch status >/dev/null 2>&1; then
+        rc-service zigbee2mqtt-watch restart
+      fi
+
+environment:
+  contents:
+    repositories:
+      - https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+      - https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+    keyring:
+      - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub
+    packages:
+      - busybox
+
+pipeline:
+  - runs: |
+      install -Dm755 zigbee2mqtt-watch/zigbee2mqtt-watch.initd \
+        "${{targets.destdir}}"/etc/init.d/zigbee2mqtt-watch
+      install -Dm644 zigbee2mqtt-watch/zigbee2mqtt-watch.confd \
+        "${{targets.destdir}}"/etc/conf.d/zigbee2mqtt-watch
+      install -Dm755 zigbee2mqtt-watch/zigbee2mqtt-watch \
+        "${{targets.destdir}}"/usr/bin/zigbee2mqtt-watch
+      install -Dm755 zigbee2mqtt-watch/zigbee2mqtt-watch.py \
+        "${{targets.destdir}}"/usr/libexec/zigbee2mqtt-watch.py
+
+test:
+  environment:
+    contents:
+      repositories:
+        - https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+        - https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+      keyring:
+        - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub
+      packages:
+        - busybox
+        - mosquitto
+        - mosquitto-clients
+        - openrc
+        - python3
+  pipeline:
+    - name: "Verify files installed"
+      runs: |
+        test -x /usr/bin/zigbee2mqtt-watch
+        test -x /etc/init.d/zigbee2mqtt-watch
+        test -f /etc/conf.d/zigbee2mqtt-watch
+    - name: "Script passes syntax check"
+      runs: |
+        sh -n /usr/bin/zigbee2mqtt-watch
+        sh -n /etc/init.d/zigbee2mqtt-watch
+        python3 -m py_compile /usr/libexec/zigbee2mqtt-watch.py
+    - name: "Respawn settings use OpenRC variables"
+      runs: |
+        grep -q '^respawn_delay=5$' /etc/init.d/zigbee2mqtt-watch
+        grep -q '^respawn_max=0$' /etc/init.d/zigbee2mqtt-watch
+        ! grep -q '^supervise_daemon_args=' /etc/init.d/zigbee2mqtt-watch
+    - name: "Script prints usage with --help"
+      runs: |
+        /usr/bin/zigbee2mqtt-watch --help | grep -q "Usage"
+    - name: "Offline bridge is detected, restart only after threshold"
+      runs: |
+        printf 'user root\nlistener 1883 127.0.0.1\nallow_anonymous true\n' > /tmp/mosquitto.conf
+        mosquitto -d -c /tmp/mosquitto.conf
+        sleep 1
+        mosquitto_pub -h 127.0.0.1 -r -t zigbee2mqtt/bridge/state -m '{"state":"offline"}'
+        # Stand-in service that is always "started" and logs restarts.
+        mkdir -p /tmp/fake
+        cat > /tmp/fake/rc-service <<'SH'
+        #!/bin/sh
+        [ "$2" = restart ] && echo restarted >> /tmp/fake/restarts
+        exit 0
+        SH
+        chmod +x /tmp/fake/rc-service
+        export PATH=/tmp/fake:$PATH Z2M_WATCH_STATE_DIR=/tmp/z2mw \
+          Z2M_WATCH_EVIDENCE_DIR=/tmp/z2mw-evidence Z2M_WATCH_GRACE=0 \
+          Z2M_WATCH_CONFIG=/etc/conf.d/zigbee2mqtt-watch
+        for i in 1 2; do
+          test "$(zigbee2mqtt-watch --once)" = bridge_offline
+        done
+        test ! -e /tmp/fake/restarts
+        zigbee2mqtt-watch --once
+        test "$(cat /tmp/fake/restarts)" = restarted
+        ls /tmp/z2mw-evidence/*.json
+        grep -q 'restart_attempts=1i' /tmp/z2mw/metrics
+    - name: "Online bridge without health response times out"
+      runs: |
+        mosquitto_pub -h 127.0.0.1 -r -t zigbee2mqtt/bridge/state -m '{"state":"online"}'
+        rm -rf /tmp/z2mw
+        test "$(PATH=/tmp/fake:$PATH Z2M_WATCH_STATE_DIR=/tmp/z2mw Z2M_WATCH_GRACE=0 \
+          Z2M_WATCH_PROBE_TIMEOUT=3 zigbee2mqtt-watch --once)" = health_check_timeout
+    - name: "Unreachable broker never counts as unhealthy"
+      runs: |
+        rm -rf /tmp/z2mw
+        test "$(PATH=/tmp/fake:$PATH Z2M_WATCH_STATE_DIR=/tmp/z2mw Z2M_WATCH_GRACE=0 \
+          Z2M_WATCH_MQTT_PORT=1999 zigbee2mqtt-watch --once)" = broker_unreachable

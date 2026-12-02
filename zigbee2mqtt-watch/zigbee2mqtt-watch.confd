@@ -1,0 +1,22 @@
+# Zigbee2MQTT hang watchdog. Every interval it reads the retained
+# <base>/bridge/state and asks <base>/bridge/request/health_check; after
+# THRESHOLD consecutive failures (bridge offline, no or unhealthy answer) it
+# runs `rc-service zigbee2mqtt restart`. A stopped service or an unreachable
+# broker never triggers a restart.
+#Z2M_WATCH_MQTT_HOST="127.0.0.1"
+#Z2M_WATCH_MQTT_PORT="1883"
+#Z2M_WATCH_BASE_TOPIC="zigbee2mqtt"
+#Z2M_WATCH_SERVICE="zigbee2mqtt"
+#Z2M_WATCH_INTERVAL="60"
+#Z2M_WATCH_PROBE_TIMEOUT="15"
+#Z2M_WATCH_THRESHOLD="3"
+#Z2M_WATCH_GRACE="600"
+#Z2M_WATCH_RESTART_BACKOFF="600"
+#Z2M_WATCH_RESTART_WINDOW="3600"
+#Z2M_WATCH_MAX_RESTARTS="3"
+# Log "would restart" instead of restarting:
+#Z2M_WATCH_DRY_RUN="1"
+# Pause checks for maintenance: touch /run/zigbee2mqtt-maintenance
+# Resume: rm /run/zigbee2mqtt-maintenance
+# Metrics (influx line protocol): /run/zigbee2mqtt-watch/metrics
+# Evidence: last three root-only JSON snapshots in /var/log/zigbee2mqtt-recovery
