@@ -1,6 +1,6 @@
 package:
   name: home-assistant-container
-  version: 2026.11.3
+  version: 2026.12.0
   epoch: 15
   description: "Home Assistant Core running in Podman container"
   copyright:
