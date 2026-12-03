@@ -7,7 +7,15 @@ command="/usr/sbin/otbr-agent"
 command_args="$OTBR_AGENT_OPTS"
 command_user="${OTBR_USER:-root}"
 pidfile="/run/${RC_SVCNAME}.pid"
-command_background=true
+
+# otbr-agent exits when the radio stops answering (RCP timeout). Without a
+# supervisor nothing restarted it: on 2026-12-02 Thread stayed down for nine
+# hours. Respawn a few times, then give up so a hung radio (which needs a
+# USB power cycle) does not loop forever.
+supervisor=supervise-daemon
+respawn_delay=10
+respawn_max=5
+respawn_period=1800
 
 depend() {
 	need net avahi-daemon
