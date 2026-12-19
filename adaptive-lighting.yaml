@@ -1,6 +1,6 @@
 package:
   name: adaptive-lighting
-  version: "1.31.0"
+  version: "1.35.1"
   epoch: 2
   description: "Home Assistant custom integration for adaptive lighting"
   copyright:
@@ -31,7 +31,7 @@ pipeline:
     with:
       repository: https://github.com/basnijholt/adaptive-lighting.git
       tag: v${{package.version}}
-      expected-commit: 7afdf5bc5ca36bb17a999dba53ef84fc49c9b13e
+      expected-commit: edc0b054c0be96d0ec1a305894155024b86128e6
 
   - runs: |
       install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"
