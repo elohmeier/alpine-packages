@@ -1,6 +1,6 @@
 package:
   name: zwave-js-ui
-  version: 11.23.0
+  version: 11.28.0
   epoch: 4
   description: "Z-Wave JS UI - Full-featured Z-Wave Control Panel and MQTT Gateway"
   copyright:
@@ -65,12 +65,15 @@ environment:
       - python3
       - python3-dev
       - nodejs
+      - nodejs-dev
       - npm
       - libusb-dev
       - eudev-dev
       - openssl-dev
   environment:
     npm_config_cache: /var/cache/melange/npm
+    # Use Alpine's matching headers for npm install scripts and the serialport rebuild.
+    npm_package_config_node_gyp_nodedir: /usr
 
 pipeline:
   - uses: git-checkout
@@ -156,9 +159,9 @@ test:
         # Test that the wrapper exists and is executable
         test -x /usr/bin/zwave-js-ui
     - runs: |
-        # Test that we can load the main module
+        # Load the server and the native serial driver used by Home Assistant.
         cd /opt/zwave-js-ui
-        node -e "console.log('Node.js OK')"
+        node -e "require('@zwave-js/server'); require('@serialport/bindings-cpp')"
     - runs: |
         # Check server directory exists
         test -d /opt/zwave-js-ui/server
