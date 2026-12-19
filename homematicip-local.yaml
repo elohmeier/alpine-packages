@@ -28,7 +28,7 @@ pipeline:
     with:
       repository: https://github.com/SukramJ/homematicip_local.git
       tag: ${{package.version}}
-      expected-commit: 3d4d69133c5f0678c0218216ff4e38b1e5aeaf3c
+      expected-commit: 1a7ba8a49008ac945c58168f5953367c28dc56d9
 
   - runs: |
       install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"

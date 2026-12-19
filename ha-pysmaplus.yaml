@@ -28,7 +28,7 @@ pipeline:
     with:
       repository: https://github.com/littleyoda/ha-pysmaplus.git
       tag: v${{package.version}}
-      expected-commit: c6ed0b96d6b79349bc44fe3a781493a10fc38461
+      expected-commit: ec0c832974702f72ecba7e491c56c18873b25e3f
 
   - runs: |
       install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"
