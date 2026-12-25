@@ -29,7 +29,6 @@ apk update
 | **home-assistant-watch**     | Watchdog: restart Home Assistant if its recorder stops writing                            | x86_64, aarch64 |
 | **zigbee2mqtt-watch**        | Watchdog: restart Zigbee2MQTT if its bridge goes offline or stops answering               | x86_64, aarch64 |
 | **certificate-sync**         | Synchronize cert-manager certificates to multiple infrastructure appliances               | x86_64, aarch64 |
-| **opnsense-cert-sync**       | Synchronize a cert-manager certificate to the OPNsense Web GUI                            | x86_64, aarch64 |
 | **matter-server**            | Open Home Foundation Matter Server - WebSocket-based Matter controller for Home Assistant | x86_64, aarch64 |
 | **chip-sdk**                 | Matter/CHIP SDK Python bindings                                                           | x86_64, aarch64 |
 | **otbr**                     | OpenThread Border Router for Thread/Matter networks                                       | x86_64, aarch64 |
@@ -227,27 +226,6 @@ certificate-sync --all
 - **Metrics:** `certificate-sync --metrics` emits `target` and `hostname` tags
 - **Safety:** adapters validate before delivery, verify the live fingerprint
   and strict TLS afterward, and roll back their appliance independently
-
-### opnsense-cert-sync
-
-Hourly, fingerprint-driven synchronization of a cert-manager TLS Secret to the
-certificate entry selected by the OPNsense Web GUI. Certificate and private-key
-matching is checked before import, and the served certificate is verified after
-the Web GUI restart. Kubernetes and OPNsense credentials are read from root-only
-files provisioned separately.
-
-```sh
-apk add opnsense-cert-sync
-$EDITOR /etc/conf.d/opnsense-cert-sync
-opnsense-cert-sync --check-config
-opnsense-cert-sync
-```
-
-- **Schedule:** `/etc/periodic/hourly/opnsense-cert-sync`
-- **Config:** `/etc/conf.d/opnsense-cert-sync`
-- **State:** `/var/lib/opnsense-cert-sync/state` (fingerprints and timestamps only)
-- **Recovery:** an expired currently served certificate is trusted only when its
-  SPKI matches the last successfully installed pin
 
 ### matter-server
 
