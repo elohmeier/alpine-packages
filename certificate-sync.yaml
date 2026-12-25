@@ -1,7 +1,7 @@
 package:
   name: certificate-sync
   version: 0.1.0
-  epoch: 2
+  epoch: 3
   description: "Synchronize cert-manager TLS Secrets to infrastructure appliances"
   copyright:
     - license: Apache-2.0
@@ -96,3 +96,13 @@ test:
         CERTIFICATE_SYNC_CONFIG=/does-not-exist \
           /usr/bin/certificate-sync --metrics \
           | grep -q '^certificate_sync configured=0i,success=0i'
+        mkdir -p /tmp/cs-state/gateway
+        chmod 755 /tmp/cs-state /tmp/cs-state/gateway
+        printf 'success=1\nlast_attempt=100\nlast_success=100\nnot_after=200\nhostname=gateway.example.com\n' \
+          >/tmp/cs-state/gateway/state
+        chmod 644 /tmp/cs-state/gateway/state
+        touch /tmp/cs-unreadable.conf
+        chmod 000 /tmp/cs-unreadable.conf
+        su -s /bin/sh nobody -c 'CERTIFICATE_SYNC_CONFIG=/tmp/cs-unreadable.conf TARGET_CONFIG_DIR=/does-not-exist STATE_BASE_DIR=/tmp/cs-state /usr/bin/certificate-sync --metrics' \
+          | grep -q '^certificate_sync,target=gateway,hostname=gateway.example.com configured=1i,success=1i,last_attempt=100i,last_success=100i,not_after=200i$'
+        rm -rf /tmp/cs-state /tmp/cs-unreadable.conf
