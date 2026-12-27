@@ -1,6 +1,6 @@
 package:
   name: zap-cli
-  version: 2025.12.02
+  version: 2026.11.20
   epoch: 4
   description: "ZCL Advanced Platform - Code generation tool for Matter/Zigbee"
   copyright:
