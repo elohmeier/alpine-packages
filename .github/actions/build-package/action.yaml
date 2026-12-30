@@ -54,6 +54,10 @@ runs:
         restore-keys: |
           melange-${{ inputs.package }}-${{ inputs.arch }}-
 
+    - name: Ensure restored cache is writable by melange build user (uid 1000)
+      shell: bash
+      run: sudo chmod -R a+rwX cache
+
     - name: Create packages directory
       shell: bash
       run: mkdir -p packages/${{ inputs.arch }}

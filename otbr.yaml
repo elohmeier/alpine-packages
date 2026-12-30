@@ -83,6 +83,8 @@ pipeline:
       recurse-submodules: true
 
   - runs: |
+      # Bake in vendor/product defaults (required at runtime since v2026.x)
+      # and use OpenThread's native mDNS stack instead of Avahi.
       cmake -B build -G Ninja \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_BUILD_TYPE=Release \
