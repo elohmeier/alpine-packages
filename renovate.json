@@ -48,6 +48,7 @@
       "managerFilePatterns": [
         "/^adaptive-lighting\\.yaml$/",
         "/^ha-pysmaplus\\.yaml$/",
+        "/^otbr\\.yaml$/",
         "/^presence-simulation\\.yaml$/",
         "/^zwave-js-ui\\.yaml$/",
         "/^zap-cli\\.yaml$/",
