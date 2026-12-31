@@ -47,6 +47,7 @@
       "description": "GitHub repos with tag v$version",
       "managerFilePatterns": [
         "/^adaptive-lighting\\.yaml$/",
+        "/^ha-ikea-bilresa\\.yaml$/",
         "/^ha-pysmaplus\\.yaml$/",
         "/^otbr\\.yaml$/",
         "/^presence-simulation\\.yaml$/",
@@ -128,6 +129,7 @@
       "groupName": "HA custom components",
       "matchDepNames": [
         "basnijholt/adaptive-lighting",
+        "Vituhlos/ha-ikea-bilresa",
         "littleyoda/ha-pysmaplus",
         "slashback100/presence_simulation",
         "SukramJ/homematicip_local"

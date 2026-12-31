@@ -1,0 +1,67 @@
+package:
+  name: ha-ikea-bilresa
+  version: "0.6.1"
+  epoch: 0
+  description: "Home Assistant custom integration for IKEA BILRESA Matter remotes"
+  copyright:
+    - license: MIT
+  dependencies:
+    runtime:
+      - busybox-binsh
+  target-architecture:
+    - x86_64
+    - aarch64
+  scriptlets:
+    post-install: |
+      #!/bin/sh
+      chown -R homeassistant:homeassistant /var/lib/homeassistant/custom_components/ikea_bilresa 2>/dev/null || true
+
+environment:
+  contents:
+    repositories:
+      - https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+      - https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+    keyring:
+      - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub
+    packages:
+      - busybox
+
+pipeline:
+  - uses: git-checkout
+    with:
+      repository: https://github.com/Vituhlos/ha-ikea-bilresa.git
+      tag: v${{package.version}}
+      expected-commit: 514811a9b1cc1536591c513a1d1d4ef369cc951f
+
+  - runs: |
+      install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"
+      cp -r custom_components/ikea_bilresa \
+        "${{targets.destdir}}/var/lib/homeassistant/custom_components/"
+
+test:
+  environment:
+    contents:
+      repositories:
+        - https://dl-cdn.alpinelinux.org/alpine/v3.24/main
+        - https://dl-cdn.alpinelinux.org/alpine/v3.24/community
+      keyring:
+        - https://alpinelinux.org/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub
+      packages:
+        - busybox
+        - python3
+  pipeline:
+    - runs: |
+        # Test that the custom component files exist
+        test -d /var/lib/homeassistant/custom_components/ikea_bilresa
+        test -f /var/lib/homeassistant/custom_components/ikea_bilresa/__init__.py
+        test -f /var/lib/homeassistant/custom_components/ikea_bilresa/manifest.json
+    - runs: |
+        # Verify manifest.json is valid JSON and contains expected fields
+        python3 -c "
+        import json
+        with open('/var/lib/homeassistant/custom_components/ikea_bilresa/manifest.json') as f:
+            m = json.load(f)
+            assert m['domain'] == 'ikea_bilresa', 'Wrong domain'
+            assert m['version'] == '${{package.version}}', 'Version mismatch'
+            print(f\"IKEA BILRESA integration v{m['version']} installed successfully\")
+        "

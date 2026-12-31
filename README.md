@@ -24,6 +24,7 @@ apk update
 | Package                      | Description                                                                               | Architectures   |
 | ---------------------------- | ----------------------------------------------------------------------------------------- | --------------- |
 | **adaptive-lighting**        | Home Assistant custom integration for adaptive lighting                                   | x86_64, aarch64 |
+| **ha-ikea-bilresa**          | Home Assistant custom integration for IKEA BILRESA Matter remotes                         | x86_64, aarch64 |
 | **homematicip-local**        | Local Homematic and Homematic IP integration for Home Assistant                           | x86_64, aarch64 |
 | **home-assistant-container** | Home Assistant Core - Podman container                                                    | x86_64, aarch64 |
 | **home-assistant-watch**     | Watchdog: restart Home Assistant if its recorder stops writing                            | x86_64, aarch64 |
