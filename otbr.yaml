@@ -1,6 +1,6 @@
 package:
   name: otbr
-  version: "2026.12.0"
+  version: "2027.01.0"
   epoch: 1
   description: "OpenThread Border Router"
   copyright:
