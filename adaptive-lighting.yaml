@@ -31,7 +31,7 @@ pipeline:
     with:
       repository: https://github.com/basnijholt/adaptive-lighting.git
       tag: v${{package.version}}
-      expected-commit: 7afdf5bc5ca36bb17a999dba53ef84fc49c9b13e
+      expected-commit: c025f77d204a2f052c6a25f284faa2fc7c162a90
 
   - runs: |
       install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"

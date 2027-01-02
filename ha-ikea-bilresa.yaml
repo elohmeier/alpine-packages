@@ -31,7 +31,7 @@ pipeline:
     with:
       repository: https://github.com/Vituhlos/ha-ikea-bilresa.git
       tag: v${{package.version}}
-      expected-commit: 514811a9b1cc1536591c513a1d1d4ef369cc951f
+      expected-commit: d759a5ab188e667bf4b61b222d7f1af2c8394826
 
   - runs: |
       install -dm755 "${{targets.destdir}}/var/lib/homeassistant/custom_components"
